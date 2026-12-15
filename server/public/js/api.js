@@ -430,7 +430,8 @@ var api = {
 
   device: {
 
-    addSensor: (deviceId,ref,name,type,property,readable,cb)=>{
+    addSensor: (deviceId,ref,name,type,property,readable,graph,cb)=>{
+      if(typeof graph === 'function'){ cb = graph; graph = undefined; }
       fetch(Settings.api+"/device/"+deviceId+"/sensor", {
         method: 'POST',
         headers: {
@@ -442,6 +443,7 @@ var api = {
           type: type,
           property: property,
           readable: readable,
+          graph: graph,
         })
       })
       .then(function (response) {

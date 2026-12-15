@@ -4,6 +4,13 @@ var httpStatus = require('http-status-codes');
 var response = require('./response');
 var config = require('../../config/env');
 
+const GRAPH_NUMERIC_TYPES = ['line','area','bar','scatter','step'];
+
+const graphSchema = Joi.object({
+  type: Joi.string().valid(...GRAPH_NUMERIC_TYPES,'text').required(),
+  yscale: Joi.string().valid('zero','auto')
+}).allow(null);
+
 module.exports = {
 
   add : (req, res, next)=>{
@@ -14,10 +21,24 @@ module.exports = {
       type: Joi.string().required(),
       property: Joi.string().allow('', null),
       readable: Joi.boolean(),
+      graph: graphSchema,
     }).validate(req.body);
+
+    const graph = req.body?.graph;
+    let graphError = null;
+    if(!val.error && graph){
+      if(graph.type === 'text' && req.body.type !== 'string')
+        graphError = 'graph type text requires sensor type string';
+      else if(graph.type !== 'text' && req.body.type === 'string')
+        graphError = 'sensor type string only supports graph type text';
+      else if(graph.type === 'text' && graph.yscale)
+        graphError = 'yscale is only supported for numeric graph types';
+    }
 
     if(val.error){
       response.error(res,httpStatus.BAD_REQUEST,val.error.details[0].message)
+    }else if(graphError){
+      response.error(res,httpStatus.BAD_REQUEST,graphError)
     }else{
       Sensor.add(
         null, // no model_id for device-level sensor creation
@@ -27,7 +48,7 @@ module.exports = {
         req.body.type,
         req.body?.property,
         undefined,
-        undefined,
+        graph ?? undefined,
         req.body?.readable,
         (err,rows)=>{
           if(!err) response.send(res,rows);

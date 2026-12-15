@@ -347,7 +347,7 @@
         sensor?.property,
         `<div class="d-flex align-items-center gap-2">
           <button class="btn btn-light btn-sm" type="button"
-            onclick="Display.showSensorsLogs(${sensor?.id}, '${sensor?.type}')"
+            onclick='Display.showSensorsLogs(${sensor?.id}, "${sensor?.type}", ${JSON.stringify(sensor?.graph ?? null).replace(/'/g,"&#39;")})'
             title="View logs">
             <i class="bi bi-list"></i>
           </button>
@@ -396,7 +396,12 @@
         return;
       }
 
-      api.device.addSensor(deviceId,ref,name,type,property,readable,(err,res)=>{
+      const graphType = $("#_modalGraphType_").val();
+      const graph = graphType === "text"
+        ? { type: "text" }
+        : { type: graphType, yscale: $("#_modalYScale_").val() };
+
+      api.device.addSensor(deviceId,ref,name,type,property,readable,graph,(err,res)=>{
         if(err){
           $('#error').text("Error adding sensor");
           if(err.hasOwnProperty("sqlMessage"))
