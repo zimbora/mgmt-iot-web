@@ -38,13 +38,6 @@
             <option value="text">text (list)</option>
           </select>
         </div>
-        <div class="input-group mb-3" id="_modalYScaleGroup_">
-          <label class="input-group-text" for="_modalYScale_">y scale</label>
-          <select class="form-control" id="_modalYScale_">
-            <option value="auto">adjust to values</option>
-            <option value="zero">start at 0</option>
-          </select>
-        </div>
         <div class="form-check mb-3">
           <input class="form-check-input" type="checkbox" id="_modalReadable_" checked>
           <label class="form-check-label" for="_modalReadable_">readable</label>
@@ -60,7 +53,6 @@
               $(this).prop("disabled", isText ? this.value !== "text" : this.value === "text");
             });
             $("#_modalGraphType_").val(isText ? "text" : (current === "text" ? "line" : current));
-            $("#_modalYScaleGroup_").toggle(!isText);
           }
           $(document).on("change", "#type", syncGraphFields);
           $(syncGraphFields);

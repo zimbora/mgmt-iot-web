@@ -89,7 +89,6 @@
                           <th>name</th>
                           <th>type</th>
                           <th>chart</th>
-                          <th>y scale</th>
                           <th>property</th>
                           <th>last_value</th>
                         </tr>
@@ -129,10 +128,7 @@
           $('#error').text("Your request cannot be executed");
           $('#suggestion').text(err);
           $('#modalError').modal('show');
-        }else{
-          sensorGraphs[id] = graph;
-          SensorGraph.syncYScale($(`.select_yscale[data-sensor-id="${id}"]`),graph);
-        }
+        }else sensorGraphs[id] = graph;
       });
     }
 
@@ -213,13 +209,6 @@
               const id = $(this).data('sensor-id');
               const type = $(`.select_type[id="${id}"]`).val();
               updateSensorGraph(id,SensorGraph.build(type,$(this).val(),sensorGraphs[id]));
-          });
-
-          $('.select_yscale').on('change', function() {
-              const id = $(this).data('sensor-id');
-              const type = $(`.select_type[id="${id}"]`).val();
-              const chart = $(`.select_graph[data-sensor-id="${id}"]`).val();
-              updateSensorGraph(id,SensorGraph.build(type,chart,sensorGraphs[id],$(this).val()));
           });
         }
         i++;
@@ -378,7 +367,6 @@
           <option ${number} value="number">number</option>
         </select>`,
         SensorGraph.selectHtml(sensor?.id,sensor?.type,sensor?.graph),
-        SensorGraph.yscaleHtml(sensor?.id,sensor?.type,sensor?.graph),
         sensor?.property,
         `<div class="d-flex align-items-center gap-2">
           <button class="btn btn-light btn-sm" type="button"
@@ -432,9 +420,7 @@
       }
 
       const graphType = $("#_modalGraphType_").val();
-      const graph = graphType === "text"
-        ? { type: "text" }
-        : { type: graphType, yscale: $("#_modalYScale_").val() };
+      const graph = { type: graphType };
 
       api.device.addSensor(deviceId,ref,name,type,property,readable,graph,(err,res)=>{
         if(err){

@@ -107,7 +107,7 @@ var Display = {
         },
       },
       yAxis: {
-        ...(graph?.yscale === 'zero' ? { min: 0 } : (graph?.yscale === 'auto' ? { scale: true } : {})),
+        min: (value)=> Math.min(0,value.min),
         /*
         name: 'values',
         nameLocation: 'center',
