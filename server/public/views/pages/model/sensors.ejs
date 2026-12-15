@@ -54,6 +54,7 @@
                           <th>name</th>
                           <th>type</th>
                           <th>chart</th>
+                          <th>y scale</th>
                           <th>property</th>
                           <th>created</th>
                           <th>updated</th>
@@ -82,7 +83,10 @@
           $('#error').text("Your request cannot be executed");
           $('#suggestion').text(err);
           $('#modalError').modal('show');
-        }else sensorGraphs[id] = graph;
+        }else{
+          sensorGraphs[id] = graph;
+          SensorGraph.syncYScale($(`.select_yscale[data-sensor-id="${id}"]`),graph);
+        }
       });
     }
 
@@ -152,6 +156,13 @@
                   const type = $(`.select_type[id="${id}"]`).val();
                   updateSensorGraph(id,SensorGraph.build(type,$(this).val(),sensorGraphs[id]));
               });
+
+              $('.select_yscale').on('change', function() {
+                  const id = $(this).data('sensor-id');
+                  const type = $(`.select_type[id="${id}"]`).val();
+                  const chart = $(`.select_graph[data-sensor-id="${id}"]`).val();
+                  updateSensorGraph(id,SensorGraph.build(type,chart,sensorGraphs[id],$(this).val()));
+              });
             }
 
           });
@@ -193,6 +204,7 @@
           <option ${number} value="number">number</option>
         </select>`,
         SensorGraph.selectHtml(id,type,graph),
+        SensorGraph.yscaleHtml(id,type,graph),
         property,
         created,
         updated

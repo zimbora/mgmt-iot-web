@@ -27,11 +27,26 @@ var SensorGraph = {
     return `<select class="form-control select_graph" data-sensor-id="${id}">${options}</select>`;
   },
 
+  // y scale select, only meaningful for numeric charts
+  yscaleHtml: (id,sensorType,graph)=>{
+    const g = SensorGraph.parse(graph);
+    const disabled = SensorGraph.currentType(sensorType,graph) === 'text' ? 'disabled' : '';
+    const current = g?.yscale ?? 'auto';
+    return `<select class="form-control select_yscale" data-sensor-id="${id}" ${disabled}>
+      <option value="auto" ${current==='auto'?'selected':''}>adjust to values</option>
+      <option value="zero" ${current==='zero'?'selected':''}>from 0</option>
+    </select>`;
+  },
+
+  syncYScale: ($yscale,graph)=>{
+    $yscale.prop('disabled',graph?.type === 'text').val(graph?.yscale ?? 'auto');
+  },
+
   // builds the graph value to store, keeping the y scale of the existing one
-  build: (sensorType,type,graph)=>{
+  build: (sensorType,type,graph,yscale)=>{
     if(type === 'text') return { type: 'text' };
     const g = SensorGraph.parse(graph);
-    return { type: type, yscale: g?.yscale ?? 'auto' };
+    return { type: type, yscale: yscale ?? g?.yscale ?? 'auto' };
   },
 
   // rebuilds the options of a graph select after the sensor type changed and returns the new graph
