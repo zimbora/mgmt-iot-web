@@ -2373,5 +2373,13 @@ function parseResponse(data,cb){
 
 function parseError(error,cb){
   console.log(error)
-  cb(error.error)
+  const err = error.error;
+  // objects (e.g. sql errors) would be rendered as [object Object] in the error modals
+  if(err !== null && typeof err === 'object' && !Object.prototype.hasOwnProperty.call(err,'toString')){
+    Object.defineProperty(err,'toString',{
+      enumerable: false,
+      value: ()=> err.sqlMessage ?? err.message ?? JSON.stringify(err)
+    });
+  }
+  cb(err)
 }
