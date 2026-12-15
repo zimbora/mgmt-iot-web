@@ -53,6 +53,7 @@
                           <th>ref</th>
                           <th>name</th>
                           <th>type</th>
+                          <th>chart</th>
                           <th>property</th>
                           <th>created</th>
                           <th>updated</th>
@@ -73,6 +74,17 @@
     var modelID = api.getModelID();
     var model = <%- JSON.stringify(model) %>;
     var timerInputChange = null;
+    var sensorGraphs = {};
+
+    function updateSensorGraph(id,graph){
+      api.model.updateSensor(modelID,id,"graph",JSON.stringify(graph),(err,res)=>{
+        if(err){
+          $('#error').text("Your request cannot be executed");
+          $('#suggestion').text(err);
+          $('#modalError').modal('show');
+        }else sensorGraphs[id] = graph;
+      });
+    }
 
     $(document).ready(function () {
 
@@ -85,7 +97,7 @@
         if(err) console.log(err)
         else{
           res.forEach((item, i) => {
-            addRow(item?.id,item?.ref,item?.name,item?.type,item?.property,item?.active,item?.readable,moment(item?.createdAt).format('YY/MM/DD LT'),moment(item?.updatedAt).format('YY/MM/DD LT'));
+            addRow(item?.id,item?.ref,item?.name,item?.type,item?.property,item?.active,item?.readable,moment(item?.createdAt).format('YY/MM/DD LT'),moment(item?.updatedAt).format('YY/MM/DD LT'),item?.graph);
 
             if(i==res.length-1){
               $('.sensor-active-toggle').on('change', function() {
@@ -128,8 +140,17 @@
                       $('#error').text("Your request cannot be executed");
                       $('#suggestion').text(err);
                       $('#modalError').modal('show');
+                      return;
                     }
+                    const graph = SensorGraph.refreshSelect($(`.select_graph[data-sensor-id="${id}"]`),type,sensorGraphs[id]);
+                    updateSensorGraph(id,graph);
                   });
+              });
+
+              $('.select_graph').on('change', function() {
+                  const id = $(this).data('sensor-id');
+                  const type = $(`.select_type[id="${id}"]`).val();
+                  updateSensorGraph(id,SensorGraph.build(type,$(this).val(),sensorGraphs[id]));
               });
             }
 
@@ -139,7 +160,8 @@
       })
     });
 
-    function addRow(id,ref,name,type,property,active,readable,created,updated){
+    function addRow(id,ref,name,type,property,active,readable,created,updated,graph){
+      sensorGraphs[id] = SensorGraph.parse(graph);
       let state = "";
       if(active)
         state = "checked"
@@ -170,6 +192,7 @@
           <option ${string} value="string">string</option>
           <option ${number} value="number">number</option>
         </select>`,
+        SensorGraph.selectHtml(id,type,graph),
         property,
         created,
         updated

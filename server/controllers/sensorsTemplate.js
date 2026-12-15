@@ -6,6 +6,7 @@ const moment = require('moment');
 var httpStatus = require('http-status-codes');
 var response = require('./response');
 var config = require('../../config/env');
+var { parseGraph } = require('./sensorGraph');
 
 
 module.exports = {
@@ -49,7 +50,13 @@ module.exports = {
     if(val.error){
       response.error(res,httpStatus.BAD_REQUEST,val.error.details[0].message)
     }else{
-      SensorTemplate.update(req.body.sensor_id,req.body.property,req.body.value,(err,rows)=>{
+      let value = req.body.value;
+      if(req.body.property === 'graph'){
+        const parsed = parseGraph(value);
+        if(parsed.error) return response.error(res,httpStatus.BAD_REQUEST,parsed.error);
+        value = parsed.value;
+      }
+      SensorTemplate.update(req.body.sensor_id,req.body.property,value,(err,rows)=>{
         if(!err) response.send(res,rows);
         else response.error(res,httpStatus.INTERNAL_SERVER_ERROR,err);
       });

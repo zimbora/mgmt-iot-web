@@ -4,12 +4,7 @@ var httpStatus = require('http-status-codes');
 var response = require('./response');
 var config = require('../../config/env');
 
-const GRAPH_NUMERIC_TYPES = ['line','area','bar','scatter','step'];
-
-const graphSchema = Joi.object({
-  type: Joi.string().valid(...GRAPH_NUMERIC_TYPES,'text').required(),
-  yscale: Joi.string().valid('zero','auto')
-}).allow(null);
+const { validate: validateGraph, parseGraph } = require('./sensorGraph');
 
 module.exports = {
 
@@ -21,19 +16,11 @@ module.exports = {
       type: Joi.string().required(),
       property: Joi.string().allow('', null),
       readable: Joi.boolean(),
-      graph: graphSchema,
+      graph: Joi.any(),
     }).validate(req.body);
 
     const graph = req.body?.graph;
-    let graphError = null;
-    if(!val.error && graph){
-      if(graph.type === 'text' && req.body.type !== 'string')
-        graphError = 'graph type text requires sensor type string';
-      else if(graph.type !== 'text' && req.body.type === 'string')
-        graphError = 'sensor type string only supports graph type text';
-      else if(graph.type === 'text' && graph.yscale)
-        graphError = 'yscale is only supported for numeric graph types';
-    }
+    const graphError = val.error ? null : validateGraph(graph, req.body.type);
 
     if(val.error){
       response.error(res,httpStatus.BAD_REQUEST,val.error.details[0].message)
@@ -69,7 +56,13 @@ module.exports = {
     if(val.error){
       response.error(res,httpStatus.BAD_REQUEST,val.error.details[0].message)
     }else{
-      Sensor.update(req.body.sensor_id,req.body.property,req.body.value,(err,rows)=>{
+      let value = req.body.value;
+      if(req.body.property === 'graph'){
+        const parsed = parseGraph(value);
+        if(parsed.error) return response.error(res,httpStatus.BAD_REQUEST,parsed.error);
+        value = parsed.value;
+      }
+      Sensor.update(req.body.sensor_id,req.body.property,value,(err,rows)=>{
         if(!err) response.send(res,rows);
         else response.error(res,httpStatus.INTERNAL_SERVER_ERROR,err);
       });

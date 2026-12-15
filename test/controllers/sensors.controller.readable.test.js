@@ -4,7 +4,8 @@ jest.mock('../../server/controllers/response', () => ({
 }));
 
 jest.mock('../../server/models/sensors', () => ({
-  add: jest.fn((...args) => args[args.length - 1](null, [{}]))
+  add: jest.fn((...args) => args[args.length - 1](null, [{}])),
+  update: jest.fn((...args) => args[args.length - 1](null, [{}]))
 }));
 
 const ctrl = require('../../server/controllers/sensors');
@@ -72,6 +73,23 @@ describe('server/controllers/sensors readable support', () => {
     ctrl.add(req, {}, jest.fn());
 
     expect(Sensor.add).not.toHaveBeenCalled();
+    expect(response.error).toHaveBeenCalledWith({}, 400, expect.any(String));
+  });
+
+  it('stores graph updates as a parsed object', () => {
+    const req = { body: { sensor_id: 3, property: 'graph', value: '{"type":"bar","yscale":"zero"}' } };
+
+    ctrl.update(req, {}, jest.fn());
+
+    expect(Sensor.update).toHaveBeenCalledWith(3, 'graph', { type: 'bar', yscale: 'zero' }, expect.any(Function));
+  });
+
+  it.each(['not json', '{"type":"pie"}'])('rejects invalid graph update %s', (value) => {
+    const req = { body: { sensor_id: 3, property: 'graph', value } };
+
+    ctrl.update(req, {}, jest.fn());
+
+    expect(Sensor.update).not.toHaveBeenCalled();
     expect(response.error).toHaveBeenCalledWith({}, 400, expect.any(String));
   });
 });
