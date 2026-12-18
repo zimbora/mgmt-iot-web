@@ -52,14 +52,6 @@ router.route("/:device_id/logs")
 
   .get(Device.getLogs)
 
-router.route("/:device_id/project/info")
-
-  .get(Device.getProjectInfo)
-
-router.route("/:device_id/project/logs")
-
-  .get(Device.getProjectLogs)
-
 router.route("/:device_id/model/info")
 
   .get(Device.getModelInfo)
@@ -67,14 +59,6 @@ router.route("/:device_id/model/info")
 router.route("/:device_id/model/logs")
 
   .get(Device.getModelLogs)
-
-router.route("/:device_id/fw/info")
-
-  .get(Device.getFwInfo)
-
-router.route("/:device_id/fw/logs")
-
-  .get(Device.getFwLogs)
 
 router.route("/:device_id/fota/logs")
 

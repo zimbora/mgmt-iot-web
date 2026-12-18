@@ -232,38 +232,6 @@ module.exports = {
     }
   },
 
-  getProjectInfo : (req, res, next)=>{
-
-    const val = Joi.object({
-      device_id: Joi.number().required(),
-    }).validate(req.params);
-
-    if(val.error){
-      response.error(res,httpStatus.BAD_REQUEST,val.error.details[0].message)
-    }else{
-      device.getProjectInfo(req.params?.device_id,(err,rows)=>{
-        if(!err) response.send(res,rows);
-        else response.error(res,httpStatus.INTERNAL_SERVER_ERROR,err);
-      });
-    }
-  },
-
-  getProjectLogs : (req, res, next)=>{
-
-    const val = Joi.object({
-      device_id: Joi.number().required(),
-    }).validate(req.params);
-
-    if(val.error){
-      response.error(res,httpStatus.BAD_REQUEST,val.error.details[0].message)
-    }else{
-      device.getProjectLogs(req.params?.device_id,req.query?.sensor,(err,rows)=>{
-        if(!err) response.send(res,rows);
-        else response.error(res,httpStatus.INTERNAL_SERVER_ERROR,err);
-      });
-    }
-  },
-
   getModelInfo : (req, res, next)=>{
 
     const val = Joi.object({
@@ -296,38 +264,6 @@ module.exports = {
     }
   },
   
-  getFwInfo : (req, res, next)=>{
-
-    const val = Joi.object({
-      device_id: Joi.number().required(),
-    }).validate(req.params);
-
-    if(val.error){
-      response.error(res,httpStatus.BAD_REQUEST,val.error.details[0].message)
-    }else{
-      device.getFwInfo(req.params?.device_id,(err,rows)=>{
-        if(!err) response.send(res,rows);
-        else response.error(res,httpStatus.INTERNAL_SERVER_ERROR,err);
-      });
-    }
-  },
-
-  getFwLogs : (req, res, next)=>{
-
-    const val = Joi.object({
-      device_id: Joi.number().required(),
-    }).validate(req.params);
-
-    if(val.error){
-      response.error(res,httpStatus.BAD_REQUEST,val.error.details[0].message)
-    }else{
-      device.getFwLogs(req.params?.device_id,req.query?.sensor,(err,rows)=>{
-        if(!err) response.send(res,rows);
-        else response.error(res,httpStatus.INTERNAL_SERVER_ERROR,err);
-      });
-    }
-  },
-
   getFotaLogs : (req, res, next)=>{
     const val = Joi.object({
       device_id: Joi.number().required(),

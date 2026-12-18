@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+  refactor: deprecate tables fw, logs_fw and project tables (freeRTOS2, logs_freeRTOS2)
+    remove endpoints device/:id/project/info, project/logs, fw/info, fw/logs and their model queries
+    device delete still purges legacy rows from fw, logs_fw and project tables
+
 # Plan to deprecate any table related to project (freeRTOS2, logs_freeRTOS2, controllers, logs_controller)
 # Plan to remove table fw and logs_fw - all sensors should be described on sensor table
 

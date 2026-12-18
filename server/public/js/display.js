@@ -55,18 +55,6 @@ var Display = {
     })
   },
 
-  showFwLogs : (sensor)=>{
-
-    const dId = deviceID ?? deviceId;
-    api.getFwLogs(dId,sensor,(err,res)=>{
-      if(err) console(err);
-      if(res?.length > 0 && typeof res[0][sensor] === "string" )
-        Display.showList(sensor,res);
-      else
-        Display.drawLinearChart(sensor,res);
-    })
-  },
-
 	drawLinearChart : (sensor,reversedData,graph)=>{
 
     const data = [...reversedData].reverse();
