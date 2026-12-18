@@ -1,13 +1,18 @@
 var Display = {
 
-	showSensorsLogs : (sensorId,type)=>{
+	showSensorsLogs : (sensorId,type,graph)=>{
 
+    if(typeof graph === 'string'){
+      try{ graph = JSON.parse(graph) }catch(e){ graph = null }
+    }
     const dId = deviceID ?? deviceId;
     api.getSensorLogs(dId,sensorId,(err,res)=>{
       if(err) console(err);
       else if(res?.length > 0){
-        if(isNumber(res[0].value)){
-          Display.drawLinearChart('value',res);
+        if(graph?.type === 'text'){
+          Display.showList('value',res);
+        }else if(isNumber(res[0].value)){
+          Display.drawLinearChart('value',res,graph);
         }else if((res[0].value)){
           Display.showList('value',res);
         }
@@ -62,7 +67,7 @@ var Display = {
     })
   },
 
-	drawLinearChart : (sensor,reversedData)=>{
+	drawLinearChart : (sensor,reversedData,graph)=>{
 
     const data = [...reversedData].reverse();
 
@@ -102,6 +107,7 @@ var Display = {
         },
       },
       yAxis: {
+        min: (value)=> Math.min(0,value.min),
         /*
         name: 'values',
         nameLocation: 'center',
@@ -119,8 +125,10 @@ var Display = {
             }else return item[sensor];
           }),
           name:sensor,
-          type: 'line',
-          smooth: true
+          type: (graph?.type === 'area' || graph?.type === 'step') ? 'line' : (graph?.type ?? 'line'),
+          smooth: !graph?.type || graph.type === 'line' || graph.type === 'area',
+          ...(graph?.type === 'area' ? { areaStyle: {} } : {}),
+          ...(graph?.type === 'step' ? { step: 'end' } : {})
         }
       ]
     };

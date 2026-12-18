@@ -88,6 +88,7 @@
                           <th>ref</th>
                           <th>name</th>
                           <th>type</th>
+                          <th>chart</th>
                           <th>property</th>
                           <th>last_value</th>
                         </tr>
@@ -119,6 +120,17 @@
 
     let modelId = device.model_id;
     var timerInputChange = null;
+    var sensorGraphs = {};
+
+    function updateSensorGraph(id,graph){
+      api.device.updateSensor(deviceId,id,"graph",JSON.stringify(graph),(err,res)=>{
+        if(err){
+          $('#error').text("Your request cannot be executed");
+          $('#suggestion').text(err);
+          $('#modalError').modal('show');
+        }else sensorGraphs[id] = graph;
+      });
+    }
 
     let project_name = <%- JSON.stringify(project_name) %>;
     let model_name = <%- JSON.stringify(model_name) %>;
@@ -186,8 +198,17 @@
                   $('#error').text("Your request cannot be executed");
                   $('#suggestion').text(err);
                   $('#modalError').modal('show');
+                  return;
                 }
+                const graph = SensorGraph.refreshSelect($(`.select_graph[data-sensor-id="${id}"]`),type,sensorGraphs[id]);
+                updateSensorGraph(id,graph);
               });
+          });
+
+          $('.select_graph').on('change', function() {
+              const id = $(this).data('sensor-id');
+              const type = $(`.select_type[id="${id}"]`).val();
+              updateSensorGraph(id,SensorGraph.build(type,$(this).val(),sensorGraphs[id]));
           });
         }
         i++;
@@ -311,6 +332,7 @@
     }
 
     function addRowDeviceSensor(sensor){
+      sensorGraphs[sensor?.id] = SensorGraph.parse(sensor?.graph);
       let state = "";
       if(sensor?.active)
         state = "checked"
@@ -344,10 +366,11 @@
           <option ${string} value="string">string</option>
           <option ${number} value="number">number</option>
         </select>`,
+        SensorGraph.selectHtml(sensor?.id,sensor?.type,sensor?.graph),
         sensor?.property,
         `<div class="d-flex align-items-center gap-2">
           <button class="btn btn-light btn-sm" type="button"
-            onclick="Display.showSensorsLogs(${sensor?.id}, '${sensor?.type}')"
+            onclick="Display.showSensorsLogs(${sensor?.id}, '${sensor?.type}', sensorGraphs[${sensor?.id}])"
             title="View logs">
             <i class="bi bi-list"></i>
           </button>
@@ -396,7 +419,10 @@
         return;
       }
 
-      api.device.addSensor(deviceId,ref,name,type,property,readable,(err,res)=>{
+      const graphType = $("#_modalGraphType_").val();
+      const graph = { type: graphType };
+
+      api.device.addSensor(deviceId,ref,name,type,property,readable,graph,(err,res)=>{
         if(err){
           $('#error').text("Error adding sensor");
           if(err.hasOwnProperty("sqlMessage"))

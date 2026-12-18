@@ -1,4 +1,44 @@
 
+// helpers shared by the sensors pages to edit the chart type of a sensor
+var SensorGraph = {
+
+  numericTypes: ['line','area','bar','scatter','step'],
+
+  // chart types allowed for a sensor type: strings are only shown as a text list
+  optionsFor: (sensorType)=> sensorType === 'string' ? ['text'] : SensorGraph.numericTypes,
+
+  parse: (graph)=>{
+    if(typeof graph === 'string'){
+      try{ graph = JSON.parse(graph) }catch(e){ graph = null }
+    }
+    return graph ?? null;
+  },
+
+  // default chart type when none is stored
+  currentType: (sensorType,graph)=>{
+    const g = SensorGraph.parse(graph);
+    return SensorGraph.optionsFor(sensorType).includes(g?.type) ? g.type : SensorGraph.optionsFor(sensorType)[0];
+  },
+
+  selectHtml: (id,sensorType,graph)=>{
+    const current = SensorGraph.currentType(sensorType,graph);
+    const options = SensorGraph.optionsFor(sensorType)
+      .map(o=>`<option value="${o}" ${o===current?'selected':''}>${o}</option>`).join('');
+    return `<select class="form-control select_graph" data-sensor-id="${id}">${options}</select>`;
+  },
+
+  // builds the graph value to store
+  build: (sensorType,type)=>({ type: type }),
+
+  // rebuilds the options of a graph select after the sensor type changed and returns the new graph
+  refreshSelect: ($select,sensorType,graph)=>{
+    const g = SensorGraph.build(sensorType,SensorGraph.currentType(sensorType,graph),graph);
+    $select.html(SensorGraph.optionsFor(sensorType)
+      .map(o=>`<option value="${o}" ${o===g.type?'selected':''}>${o}</option>`).join(''));
+    return g;
+  }
+};
+
 var api = {
 
   // uses local path to get device id
@@ -430,7 +470,8 @@ var api = {
 
   device: {
 
-    addSensor: (deviceId,ref,name,type,property,readable,cb)=>{
+    addSensor: (deviceId,ref,name,type,property,readable,graph,cb)=>{
+      if(typeof graph === 'function'){ cb = graph; graph = undefined; }
       fetch(Settings.api+"/device/"+deviceId+"/sensor", {
         method: 'POST',
         headers: {
@@ -442,6 +483,7 @@ var api = {
           type: type,
           property: property,
           readable: readable,
+          graph: graph,
         })
       })
       .then(function (response) {
@@ -2312,5 +2354,13 @@ function parseResponse(data,cb){
 
 function parseError(error,cb){
   console.log(error)
-  cb(error.error)
+  const err = error.error;
+  // objects (e.g. sql errors) would be rendered as [object Object] in the error modals
+  if(err !== null && typeof err === 'object' && !Object.prototype.hasOwnProperty.call(err,'toString')){
+    Object.defineProperty(err,'toString',{
+      enumerable: false,
+      value: ()=> err.sqlMessage ?? err.message ?? JSON.stringify(err)
+    });
+  }
+  cb(err)
 }

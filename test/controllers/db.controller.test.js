@@ -97,6 +97,15 @@ describe('server/controllers/db', () => {
     expect(result).toEqual({ affectedRows: 1 });
   });
 
+  it('update() serializes object values as JSON', async () => {
+    const connection = makeConnection();
+    connection.query.mockImplementation((query, cb) => cb(null, { affectedRows: 1 }));
+    jest.spyOn(db, 'getConnection').mockImplementation((cb) => cb(null, connection));
+
+    await db.update('t', { graph: { type: 'bar' } }, { id: 1 });
+    expect(mysql.format).toHaveBeenLastCalledWith(expect.any(String), ['{"type":"bar"}', 1]);
+  });
+
   it('insert() rejects invalid data type', async () => {
     await expect(db.insert('table', 'x')).rejects.toBe('data passed is not an object');
   });

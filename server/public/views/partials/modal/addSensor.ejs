@@ -27,11 +27,37 @@
           <span class="input-group-text" >property key</span>
           <input type="text" id="_modalProperty_" class="form-control" placeholder="" aria-label="Password" aria-describedby="basic-addon1" data-toggle="tooltip" data-placement="top" title="property key if json defined">
         </div>
+        <div class="input-group mb-3">
+          <label class="input-group-text" for="_modalGraphType_">graph</label>
+          <select class="form-control" id="_modalGraphType_">
+            <option value="line">line</option>
+            <option value="area">area</option>
+            <option value="bar">bar</option>
+            <option value="scatter">scatter</option>
+            <option value="step">step</option>
+            <option value="text">text (list)</option>
+          </select>
+        </div>
         <div class="form-check mb-3">
           <input class="form-check-input" type="checkbox" id="_modalReadable_" checked>
           <label class="form-check-label" for="_modalReadable_">readable</label>
         </div>
       </div>
+      <script>
+        (function(){
+          // string sensors only support the text list; other types only numeric graphs
+          function syncGraphFields(){
+            const isText = $("#type").val() === "string";
+            const current = $("#_modalGraphType_").val();
+            $("#_modalGraphType_ option").each(function(){
+              $(this).prop("disabled", isText ? this.value !== "text" : this.value === "text");
+            });
+            $("#_modalGraphType_").val(isText ? "text" : (current === "text" ? "line" : current));
+          }
+          $(document).on("change", "#type", syncGraphFields);
+          $(syncGraphFields);
+        })();
+      </script>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="button" onclick="addSensor()" class="btn btn-primary" data-bs-dismiss="modal">Add</button>
