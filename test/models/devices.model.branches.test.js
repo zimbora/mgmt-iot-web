@@ -245,7 +245,6 @@ describe('server/models/devices deep branches', () => {
     const devices = require('../../server/models/devices');
 
     jest.spyOn(devices, 'getProject').mockResolvedValueOnce(null);
-    jest.spyOn(devices, 'getProjectLogsTable').mockResolvedValueOnce(null);
     jest.spyOn(devices, 'getById').mockResolvedValueOnce({ protocol: 'MQTT' });
 
     await new Promise((resolve) => {

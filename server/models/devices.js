@@ -414,26 +414,6 @@ var self = module.exports =  {
     })
   },
 
-  // work on it
-  getProjectLogsTable : async (project) =>{
-
-    return new Promise( (resolve,reject)=>{
-
-      let query = `select logs_table from projects where name = ?`;
-      let table = [project]
-      query = mysql.format(query,table);
-      db.queryRow(query)
-      .then(rows => {
-        if(rows?.length > 0)
-          resolve(rows[0].logs_table);
-        else resolve(null);
-      })
-      .catch(error => {
-        reject(error);
-      })
-    })
-  },
-
   // no model logs table available, check logs_sensor
   getModelLogsTable : async (model) =>{
 
@@ -1426,10 +1406,6 @@ var self = module.exports =  {
   delete : async (deviceId,cb)=>{
 
     
-    let project_table = await self.getProject(deviceId);
-    let project_logs_table = await self.getProjectLogsTable(project_table);
-    
-
     let device = await self.getById(deviceId); // not used
 
     let filter = {
@@ -1437,26 +1413,9 @@ var self = module.exports =  {
     }
 
     try{
-      if(project_table != null){
-        console.log(`deleting project_table ${project_table}`)
-        if( await db.tableExists(project_table)){
-          await db.delete(project_table,filter);
-        }
-      }
-
-      
-      if(project_logs_table != null){
-        console.log(`deleting project_logs_table ${project_logs_table}`)
-        if( await db.tableExists(project_logs_table)){
-          await db.delete(project_logs_table,filter);
-        }
-      }
-      
       await db.delete("permissions",filter);
 
       if(device?.protocol === "MQTT"){
-        await db.delete("fw",filter);
-        await db.delete("logs_fw",filter);
         await db.delete("sensors",filter);
         await db.delete("logs_sensor",filter);
         await db.delete("actuators",filter);
