@@ -935,23 +935,6 @@ var api = {
     });
   },
 
-  getFwLogs : function(deviceID,sensor,cb){
-
-    $.ajax({
-      url : Settings.api+'/device/'+deviceID+'/fw/logs',type: 'GET',
-      data : {
-        sensor:sensor
-      },
-      success: function(data,status,xhr){
-        parseResponse(data,cb);
-      },
-      error: (data,status,xhr)=>{
-        parseError(data,cb);
-      },
-      dataType : "JSON"
-    });
-  },
-
   getFotaLogs : function(deviceID,cb){
 
     $.ajax({

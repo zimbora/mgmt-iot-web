@@ -414,26 +414,6 @@ var self = module.exports =  {
     })
   },
 
-  // work on it
-  getProjectLogsTable : async (project) =>{
-
-    return new Promise( (resolve,reject)=>{
-
-      let query = `select logs_table from projects where name = ?`;
-      let table = [project]
-      query = mysql.format(query,table);
-      db.queryRow(query)
-      .then(rows => {
-        if(rows?.length > 0)
-          resolve(rows[0].logs_table);
-        else resolve(null);
-      })
-      .catch(error => {
-        reject(error);
-      })
-    })
-  },
-
   // no model logs table available, check logs_sensor
   getModelLogsTable : async (model) =>{
 
@@ -522,14 +502,6 @@ var self = module.exports =  {
       res = await db.queryRow(query);
       if(res != null && res.length > 0){
         data["modelFeat"] = res[0];
-      }
-
-      query = `SELECT * FROM ?? where device_id = ?;`
-      table = ["fw",deviceId]
-      query = mysql.format(query,table);
-      res = await db.queryRow(query);
-      if(res != null && res.length > 0){
-        data["fw"] = res[0];
       }
 
       if(data['device']?.associatedDevice){
@@ -647,154 +619,6 @@ var self = module.exports =  {
     }
 
     table.push("logs_devices");
-    table.push(deviceId);
-    if(sensor != null){
-      query += `and ?? IS NOT NULL `
-      table.push(sensor);
-    }
-    query += `ORDER BY createdAt DESC LIMIT 20;`
-
-    query = mysql.format(query,table);
-
-    db.queryRow(query)
-    .then(rows => {
-      if(rows.length == 0 ){
-        return cb(null,null);
-      }
-
-      return cb(null,rows);
-    })
-    .catch(error => {
-      console.error(error)
-      return cb(error,null);
-    })
-  },
-
-  getProjectInfo : async (deviceId,cb)=>{
-
-    let project = await self.getProject(deviceId);
-    if(project == null)
-      return cb(`no project found for deviceId ${deviceId}`,null);
-
-    let model = await self.getModel(deviceId);
-    if(model == null)
-      return cb(`no model found for deviceId ${deviceId}`,null);
-
-    let query = `SELECT d.uid as uid, d.status as status, d.model_id as model_id,d.tech as tech,p.* FROM devices as d left join ?? as p on d.id = p.device_id where d.id = ?;`
-    let table = [project,deviceId]
-    query = mysql.format(query,table);
-
-    db.queryRow(query)
-    .then(rows => {
-      if(rows.length == 0 ){
-        return cb(null,null);
-      }
-
-      rows[0]["project"] = project;
-      rows[0]["model"] = model;
-
-      return cb(null,rows[0]);
-    })
-    .catch(error => {
-      console.error(error)
-      return cb(error,null);
-    })
-  },
-
-  // deprecated
-  getProjectLogs : async (deviceId,sensor,cb)=>{
-
-    return cb("deprecated, project has no logs",null);
-
-    let project = await self.getProject(deviceId);
-    if(project == null)
-      return cb(`no project found for deviceId ${deviceId}`,null);
-
-    let model = await self.getModel(deviceId);
-    if(model == null)
-      return cb(null,null);
-
-    let table = [];
-    let query = `SELECT ??,createdAt FROM ?? where device_id = ? `
-    if(sensor != null)
-      table.push(sensor)
-    else 
-      table.push("*");
-    table.push("logs_"+project);
-    table.push(deviceId);
-    if(sensor != null){
-      query += `and ?? IS NOT NULL `
-      table.push(sensor);
-    }
-    query += `ORDER BY createdAt DESC LIMIT 20;`
-
-    query = mysql.format(query,table);
-
-    db.queryRow(query)
-    .then(rows => {
-      if(rows.length == 0 ){
-        return cb(null,null);
-      }
-
-      return cb(null,rows);
-    })
-    .catch(error => {
-      console.error(error)
-      return cb(error,null);
-    })
-  },
-
-  // deprecated - stop using it (any record on this table should be mapped on table sensors)
-  getFwInfo : async (deviceId,cb)=>{
-
-    let project = await self.getProject(deviceId);
-    if(project == null)
-      return cb(`no project found for deviceId ${deviceId}`,null);
-
-    let model = await self.getModel(deviceId);
-    if(model == null)
-      return cb(null,null);
-
-    let query = `Select * from ?? where device_id = ?;`
-    let table = ["fw",deviceId]
-    query = mysql.format(query,table);
-
-    db.queryRow(query)
-    .then(rows => {
-      if(rows.length == 0 ){
-        return cb(null,null);
-      }
-
-      return cb(null,rows[0]);
-    })
-    .catch(error => {
-      console.error(error)
-      return cb(error,null);
-    })
-  },
-
-  // deprecated - stop using it (any record on this table should be mapped on table sensors)
-  getFwLogs : async (deviceId,sensor,cb)=>{
-
-    let project = await self.getProject(deviceId);
-    if(project == null)
-      return cb(`no project found for deviceId ${deviceId}`,null);
-
-    let model = await self.getModel(deviceId);
-    if(model == null)
-      return cb(null,null);
-
-    let table = [];
-    let query = "";
-
-    if (sensor != null) {
-      query = `SELECT ??,createdAt FROM ?? WHERE device_id = ? `;
-      table.push(sensor);
-    } else {
-      query = `SELECT * FROM ?? WHERE device_id = ? `;
-    }
-
-    table.push("logs_fw");
     table.push(deviceId);
     if(sensor != null){
       query += `and ?? IS NOT NULL `
@@ -1582,10 +1406,6 @@ var self = module.exports =  {
   delete : async (deviceId,cb)=>{
 
     
-    let project_table = await self.getProject(deviceId);
-    let project_logs_table = await self.getProjectLogsTable(project_table);
-    
-
     let device = await self.getById(deviceId); // not used
 
     let filter = {
@@ -1593,26 +1413,9 @@ var self = module.exports =  {
     }
 
     try{
-      if(project_table != null){
-        console.log(`deleting project_table ${project_table}`)
-        if( await db.tableExists(project_table)){
-          await db.delete(project_table,filter);
-        }
-      }
-
-      
-      if(project_logs_table != null){
-        console.log(`deleting project_logs_table ${project_logs_table}`)
-        if( await db.tableExists(project_logs_table)){
-          await db.delete(project_logs_table,filter);
-        }
-      }
-      
       await db.delete("permissions",filter);
 
       if(device?.protocol === "MQTT"){
-        await db.delete("fw",filter);
-        await db.delete("logs_fw",filter);
         await db.delete("sensors",filter);
         await db.delete("logs_sensor",filter);
         await db.delete("actuators",filter);
