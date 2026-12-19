@@ -4,6 +4,7 @@
   refactor: deprecate tables fw, logs_fw and project tables (freeRTOS2, logs_freeRTOS2)
     remove endpoints device/:id/project/info, project/logs, fw/info, fw/logs and their model queries
     add migration to drop fw, logs_fw, freeRTOS2, logs_freeRTOS2 and projects.project_table/logs_table
+    add migration to drop controller and logs_controller
     device delete no longer touches those tables, remove getProjectLogsTable
 
 # Plan to deprecate any table related to project (freeRTOS2, logs_freeRTOS2, controllers, logs_controller)
