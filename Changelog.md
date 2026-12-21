@@ -1,12 +1,9 @@
 # Changelog
 
 ## version 1.2.0
-  known vulnerabilities (npm audit: 22 - 1 critical, 2 high, 19 moderate):
-    critical: cross-spawn 7.0.0 - 7.1.0 (command/argument injection on Windows) - fix: npm audit fix
-    high: joi 17.1.1 - 17.13.8 (DoS in string().email({ multiple: true })) - fix: npm audit fix
-    high: ws 8.0.0 - 8.22.2 (memory exhaustion DoS via automatic pongs) - fix: npm audit fix
-    moderate: semver (ReDoS in range parsing) - fix: npm audit fix
-    moderate: glob <=14.0.5, minimatch 7.0.0 - 11.0.7 and the jest/test-exclude chain depending on them - fix requires jest@30.4.2 (breaking, dev only)
+  fix: npm audit fix - resolved critical cross-spawn, high joi and ws, and semver vulnerabilities
+  known vulnerabilities (npm audit: 18 moderate, dev only):
+    glob <=14.0.5, minimatch 7.0.0 - 11.0.7 via jest/test-exclude - fix requires jest@30.4.2 (breaking)
   feat: select sensor chart type (#166)
   perf: preserve sensor template graph settings on new devices (#165)
   refactor: deprecate tables fw, logs_fw and project tables (freeRTOS2, logs_freeRTOS2)
