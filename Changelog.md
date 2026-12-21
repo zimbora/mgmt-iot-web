@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased
+## version 1.2.0
+  fix: npm audit fix - resolved critical cross-spawn, high joi and ws, and semver vulnerabilities
+  known vulnerabilities (npm audit: 18 moderate, dev only):
+    glob <=14.0.5, minimatch 7.0.0 - 11.0.7 via jest/test-exclude - fix requires jest@30.4.2 (breaking)
+  feat: select sensor chart type (#166)
+  perf: preserve sensor template graph settings on new devices (#165)
   refactor: deprecate tables fw, logs_fw and project tables (freeRTOS2, logs_freeRTOS2)
     remove endpoints device/:id/project/info, project/logs, fw/info, fw/logs and their model queries
     add migration to drop fw, logs_fw, freeRTOS2, logs_freeRTOS2 and projects.project_table/logs_table
