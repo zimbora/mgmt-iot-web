@@ -12,6 +12,125 @@
   <%- include('../partials/navbar.ejs') %>
 
   <%- include('../partials/modal/confirmation.ejs') %>
+
+  <!-- Add user modal -->
+  <div class="modal fade" id="modalAddUser" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add new user</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="input-group mb-3">
+            <span class="input-group-text">user</span>
+            <input type="text" id="userID" class="form-control" placeholder="mqtt user">
+          </div>
+          <div class="input-group mb-3">
+            <span class="input-group-text">password</span>
+            <input type="text" id="passwordID" class="form-control" placeholder="mqtt user password">
+          </div>
+          <div class="input-group mb-3">
+            <label class="input-group-text" for="levelID">level</label>
+            <select class="form-select" id="levelID">
+              <option value="1" selected>1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" id="submit" class="btn btn-primary">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users privileges modal -->
+  <div class="modal fade" id="modalUsersInfo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Users Privileges</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>
+            Users listed in this section are the only ones allowed to access the mqtt broker.
+            In the Clients section, mqtt clients can be created and associated to the respective user type.
+            Clients are used by the mqtt broker to manage privileges on subscribe and publish topics.
+            This platform is also managed through mqtt client accounts, so to manage clients and users
+            you need an account (mqtt client) associated to a user type with all privileges.
+          </p>
+          <p>Check the tables below to choose the user level on its creation.</p>
+
+          <h6>Platform permissions</h6>
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm text-center align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th rowspan="2">level</th>
+                  <th colspan="2">users</th>
+                  <th colspan="3">clients</th>
+                  <th colspan="2">devices</th>
+                  <th>firmwares</th>
+                </tr>
+                <tr>
+                  <th>create</th><th>delete</th>
+                  <th>create</th><th>delete</th><th>associate device</th>
+                  <th>list</th><th>edit</th>
+                  <th>manage</th>
+                </tr>
+              </thead>
+              <tbody>
+              <tr><th scope="row">5</th><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
+              <tr><th scope="row">4</th><td>&#10003;</td><td></td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
+              <tr><th scope="row">3</th><td></td><td></td><td></td><td></td><td></td><td></td><td>&#10003;</td><td>&#10003;</td></tr>
+              <tr><th scope="row">2</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>&#10003;</td></tr>
+              <tr><th scope="row">1</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h6 class="mt-4">MQTT permissions</h6>
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm text-center align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th rowspan="2">level</th>
+                  <th>subscribe</th>
+                  <th>publish</th>
+                </tr>
+                <tr>
+                  <th>all topics</th>
+                  <th>all topics</th>
+                </tr>
+              </thead>
+              <tbody>
+              <tr><th scope="row">5</th><td>&#10003;</td><td>&#10003;</td></tr>
+              <tr><th scope="row">4</th><td>&#10003;</td><td>&#10003;</td></tr>
+              <tr><th scope="row">3</th><td>&#10003;</td><td></td></tr>
+              <tr><th scope="row">2</th><td></td><td></td></tr>
+              <tr><th scope="row">1</th><td></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="text-muted small mt-3">
+            Devices also need a user account to connect to the mqtt broker. However, they do not need an mqtt client registered.
+            They always have access to their own topic.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <%- include('../partials/modal/error.ejs') %>
 
   <link href="./assets/css/jquery.dataTables.min.css" rel="stylesheet"></link>
@@ -23,9 +142,17 @@
           <%- include('../partials/sidebar.ejs') %>
           <div class="col py-3">
             <div class="row">
-              <div class="col-sm-6 mb-3 mb-sm-0">
-                <div class="content-header">
+              <div class="col-12 mb-3 mb-sm-0">
+                <div class="content-header d-flex justify-content-between align-items-center">
                   <h5>MQTT Users</h5>
+                  <div class="btn-group">
+                    <button id="infoUsersBtn" type="button" class="btn btn-secondary btn-sm" title="Users privileges">
+                      <i class="fa-solid fa-circle-info"></i>
+                    </button>
+                    <button id="addUserBtn" type="button" class="btn btn-primary btn-sm" title="Add new user">
+                      <i class="fa-solid fa-plus"></i>
+                    </button>
+                  </div>
                 </div>
                 <div class="card overflow-auto">
                   <!--<h5 class="card-title">Special title treatment</h5>-->
@@ -41,41 +168,6 @@
                   </table>
                 </div>
               </div>
-              <div class="col-sm-6 mb-2 mb-sm-0">
-                <div class="card">
-                  <div class="card-header">
-                    <p>Add new User</p>
-                  </div>
-                  <div class="card-body style="overflow:scroll"">
-                    <div class="input-group mb-3">
-                      <span class="input-group-text" >user</span>
-                      <input type="text" id="userID" class="form-control" placeholder="mqtt user" aria-label="Username" aria-describedby="basic-addon1">
-                    </div>
-                    <div class="input-group mb-3">
-                      <span class="input-group-text" >password</span>
-                      <input type="text" id="passwordID" class="form-control" placeholder="mqtt user password" aria-label="Password" aria-describedby="basic-addon1">
-                    </div>
-                    <div class="input-group mb-3">
-                      <label class="input-group-text" for="inputGroupSelect01">level</label>
-                      <select class="form-select" id="levelID">
-                        <option default>1</option>
-                        <option value="5">5</option>
-                        <option value="4">4</option>
-                        <option value="3">3</option>
-                        <option value="2">2</option>
-                        <option value="1">1</option>
-                      </select>
-                    </div>
-                    <button id="submit" type="button" class="btn btn-primary btn-sm">submit</button>
-                    <br>
-                    <br>
-                    <div id="privelleges">
-                    </div>
-                    <div id="mqtt_users_table">
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
       </div>
@@ -84,50 +176,9 @@
   <script src="./assets/js/ace.js"></script>
   <script type="module" src="./app.mjs"></script>
 
-  <script src="lib/marked.js"></script>
-
   <script>
     var t;
     var id;
-
-    privelleges.innerHTML = marked.parse(
-    `#### Users Privelleges:
-
-    Users listed on this section are the only ones available to access mqtt broker.
-    In clients section, mqtt clients can be created and associated to the respective user type
-    Clients are used by mqtt broker to manage privelleges on subscribe and publish topics.
-    Besides that, this platform is also managed by mqtt clients accounts.
-    So, to manage clients and users privelleges you need an account (mqtt client, associated to a user type with all privelleges).
-    mqtt client account can be created on Clients section.
-
-    Check below tables to choose users type level on its creation.`);
-
-
-    mqtt_users_table.innerHTML = marked.parse(`
-##### Platform permissions
-    |       |      users      |              clients              |     devices     | firmwares |
-    | level | create | delete | create | delete | associate device| list   | edit   |  manage   |
-    | ----- | :----: | -----: | -----: | -----: | --------------: | -----: | -----: | --------: |
-    |   5   |    x   |    x   |    x   |    x   |    x   |    x   |   x    |    x   |     x     |
-    |   4   |    x   |        |    x   |    x   |    x   |    x   |   x    |    x   |     x     |
-    |   3   |        |        |        |        |        |        |   x    |        |     x     |
-    |   2   |        |        |        |        |        |        |        |        |     x     |
-    |   1   |        |        |        |        |        |        |        |        |           |
-
-##### MQTT permissions
-    |       |  subscribe |  publish   |
-    | level | all topics | all topics |
-    | ----- | ---------- | ---------- |
-    |   5   |      x     |      x     |
-    |   4   |      x     |      x     |
-    |   3   |      x     |            |
-    |   2   |            |            |
-    |   1   |            |            |
-
-    Devices also need an user account to connect to the mqtt broker. However, they do not need to have an mqtt client registered.
-    They always have access to own topic
-    `);
-
 
     $(document).ready(function () {
       t = $('#users').DataTable();
@@ -179,13 +230,28 @@
       });
     })
 
+    $("#addUserBtn").click(()=>{
+      $("#userID").val("");
+      $("#passwordID").val("");
+      $("#levelID").val("1");
+      $('#modalAddUser').modal('show');
+    });
+
+    $("#infoUsersBtn").click(()=>{
+      $('#modalUsersInfo').modal('show');
+    });
+
     $("#submit").click(()=>{
       let user = $("#userID").val();
       let pwd = $("#passwordID").val();
       let level = $("#levelID").val();
       api.addUser(user,pwd,level,(err,res)=>{
-        if(err) console.log(err);
-        else location.reload();
+        if(err){
+          $('#modalAddUser').modal('hide');
+          $('#error').text("Your request cannot be executed");
+          $('#suggestion').text(err);
+          $('#modalError').modal('show');
+        }else location.reload();
       });
     });
 

@@ -219,18 +219,14 @@ app.get('/home',(req,res)=>{
   }
 
   setTimeout(()=>{
-    Client.getMqttCredentials(req.user.client_id,(err,mqtt)=>{
-        res.render(path.join(__dirname, config.public_path+'/views/pages/dashboard'),{
-          user:req.user,
-          mqtt:mqtt,
-          users:users?.length,
-          clients:clients?.length,
-          projects:projects?.length,
-          models:models?.length,
-          firmwares:firmwares?.length,
-          container:config.container,
-          page:'Dashboard'
-        });
+    res.render(path.join(__dirname, config.public_path+'/views/pages/dashboard'),{
+      user:req.user,
+      users:users?.length,
+      clients:clients?.length,
+      projects:projects?.length,
+      models:models?.length,
+      firmwares:firmwares?.length,
+      page:'Dashboard'
     });
   },100);
 
