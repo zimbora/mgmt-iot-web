@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <%- include('../../partials/head.ejs') %>
+
+</head>
+<body>
+
+  <%- include('../../partials/client/scripts.ejs') %>
+
+  <%- include('../../partials/client/navbar.ejs') %>
+
+  <%- include('../../partials/modal/error.ejs') %>
+
+  <div class="container-fluid">
+      <div class="row flex-nowrap">
+          <%- include('../../partials/client/sidebar.ejs') %>
+          <div class="col py-3">
+            <div class="row">
+              <div class="col-sm-6 mb-3 mb-sm-0">
+                <div class="content-header d-flex justify-content-between align-items-center">
+                  <h5>Client Profile</h5>
+                  <a href="./access" class="btn btn-secondary btn-sm">Devices with access</a>
+                </div>
+                <div class="card">
+                  <div class="card-body">
+                    <div class="input-group mb-3">
+                      <span class="input-group-text">Nick</span>
+                      <input type="text" id="_nick_" class="form-control" readonly>
+                    </div>
+                    <div class="input-group mb-3">
+                      <span class="input-group-text">Name</span>
+                      <input type="text" id="_name_" class="form-control" readonly>
+                    </div>
+                    <div class="input-group mb-3">
+                      <span class="input-group-text">Email</span>
+                      <input type="text" id="_email_" class="form-control" readonly>
+                    </div>
+                    <div class="input-group mb-3">
+                      <span class="input-group-text">Gmail</span>
+                      <input type="text" id="_gmail_" class="form-control" readonly>
+                    </div>
+                    <div class="input-group mb-3">
+                      <span class="input-group-text">User type</span>
+                      <input type="text" id="_type_" class="form-control" readonly>
+                    </div>
+                    <div class="input-group mb-3">
+                      <span class="input-group-text">Registered</span>
+                      <input type="text" id="_created_" class="form-control" readonly>
+                    </div>
+                    <div class="input-group mb-3">
+                      <span class="input-group-text">API Token</span>
+                      <input type="password" id="_api_token_" class="form-control" readonly>
+                      <button class="btn btn-outline-secondary" type="button" id="toggleApiToken" title="Show/Hide">
+                        <i class="bi bi-eye" id="apiTokenEyeIcon"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+      </div>
+  </div>
+
+  <script>
+    $(document).ready(()=>{
+      api.getClientProfile(api.getClientID(),(err,data)=>{
+        if(err || !data){
+          $('#error').text("Client profile cannot be loaded");
+          $('#suggestion').text(err || "client not found");
+          $('#modalError').modal('show');
+          return;
+        }
+        $("#_nick_").val(data.nick || "");
+        $("#_name_").val(data.name || "");
+        $("#_email_").val(data.email || "");
+        $("#_gmail_").val(data.gmail || "");
+        $("#_type_").val(data.type || "");
+        $("#_created_").val(data.createdAt ? new Date(data.createdAt).toLocaleString() : "");
+        $("#_api_token_").val(data.api_token || "");
+      });
+    });
+
+    $("#toggleApiToken").click(()=>{
+      let input = $("#_api_token_");
+      let icon = $("#apiTokenEyeIcon");
+      if(input.attr("type") === "password"){
+        input.attr("type","text");
+        icon.removeClass("bi-eye").addClass("bi-eye-slash");
+      }else{
+        input.attr("type","password");
+        icon.removeClass("bi-eye-slash").addClass("bi-eye");
+      }
+    });
+  </script>
+
+</body>
+</html>

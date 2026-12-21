@@ -1414,16 +1414,16 @@ var api = {
   },
 
   // add mqtt client
-  addClient : (client,user,password,cb)=>{
+  addClient : (email,name,user,cb)=>{
     fetch(Settings.api+"/clients", {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        clientID: client,
-        user: user,
-        password: password
+        email: email,
+        name: name,
+        user: user
       })
     })
     .then(function (response) {
@@ -1458,7 +1458,7 @@ var api = {
     });
   },
   // update mqtt client
-  updateClient : (client,pwd,user,cb)=>{
+  updateClient : (client,data,cb)=>{
     fetch(Settings.api+"/clients", {
       method: 'PUT',
       headers: {
@@ -1466,8 +1466,11 @@ var api = {
       },
       body: JSON.stringify({
         clientID: client,
-        password: pwd,
-        user: user
+        nick: data.nick,
+        name: data.name,
+        email: data.email,
+        gmail: data.gmail,
+        user: data.user
       })
     })
     .then(function (response) {
@@ -2264,6 +2267,25 @@ var api = {
   },
 
   // --- profile ---
+
+  // get profile of a given client (admin only)
+  getClientProfile : (clientID,cb)=>{
+    fetch(Settings.api+"/client/"+clientID+"/profile", {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    })
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (data) {
+      return parseResponse(data,cb);
+    })
+    .catch(function (error) {
+      return parseError(error,cb);
+    });
+  },
 
   // get current user profile
   getProfile : (cb)=>{

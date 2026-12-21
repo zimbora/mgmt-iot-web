@@ -5,6 +5,13 @@ jest.mock('../../server/controllers/clients', () => ({
   findGoogleClient: (req, res) => {
     res.status(200).json({ route: 'findGoogleClient' });
   },
+  checkAdminAccess: (req, res, next) => {
+    req.guards = ['admin'];
+    next();
+  },
+  getClientProfile: (req, res) => {
+    res.status(200).json({ route: 'getClientProfile', guards: req.guards, clientId: req.params.client_id });
+  },
   checkDeviceReadAccess: (req, res, next) => {
     req.guards = ['read'];
     next();
@@ -42,6 +49,13 @@ describe('server/routes/clients', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.route).toBe('findGoogleClient');
+  });
+
+  it('GET /client/:client_id/profile enforces admin access', async () => {
+    const response = await request(app).get('/client/7/profile');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ route: 'getClientProfile', guards: ['admin'], clientId: '7' });
   });
 
   it('GET /client/:client_id/devices enforces read access first', async () => {

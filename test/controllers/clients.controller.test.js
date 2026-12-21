@@ -3,10 +3,14 @@ jest.mock('../../server/controllers/response', () => ({
   error: jest.fn()
 }));
 
+jest.mock('../../server/models/users', () => ({ getLevel: jest.fn() }));
+
 jest.mock('../../server/models/clients', () => ({
   add: jest.fn((clientID, user, password, cb) => cb(null, { id: 1 })),
   delete: jest.fn((clientID, cb) => cb(null, {})),
-  update: jest.fn((clientID, user, password, cb) => cb(null, {})),
+  update: jest.fn((clientID, data, cb) => cb(null, {})),
+  nickExists: jest.fn((nick, id, cb) => cb(null, false)),
+  uniqueNick: jest.fn((nick, cb) => cb(null, nick)),
   list: jest.fn((cb) => cb(null, [])),
   listHuman: jest.fn((cb) => cb(null, [])),
   getDevices: jest.fn((client_id, cb) => cb(null, [])),
@@ -25,6 +29,7 @@ jest.mock('../../server/models/clients', () => ({
 
 const response = require('../../server/controllers/response');
 const Client = require('../../server/models/clients');
+const User = require('../../server/models/users');
 const clientsCtrl = require('../../server/controllers/clients');
 const httpStatus = require('http-status-codes');
 
@@ -34,24 +39,37 @@ describe('server/controllers/clients – branch coverage', () => {
   });
 
   describe('add()', () => {
-    it('returns validation error when clientID is missing', () => {
-      const req = { body: { user: 'u', password: 'p' } };
+    const body = { email: 'john@x.com', name: 'John', user: '2' };
+
+    it('returns validation error when email is invalid', () => {
+      const req = { body: { ...body, email: 'bad' }, user: { level: 4 } };
       const res = {};
       clientsCtrl.add(req, res, jest.fn());
       expect(response.error).toHaveBeenCalledWith(res, httpStatus.BAD_REQUEST, expect.any(String));
     });
 
-    it('adds client on valid body', () => {
-      const req = { body: { clientID: 'c1', user: 'u', password: 'p' } };
+    it('adds client with email and name when level is allowed', () => {
+      const req = { body, user: { level: 4 } };
       const res = {};
+      User.getLevel.mockImplementation((id, cb) => cb(null, 4));
       clientsCtrl.add(req, res, jest.fn());
-      expect(Client.add).toHaveBeenCalledWith('c1', 'u', 'p', expect.any(Function));
+      expect(Client.add).toHaveBeenCalledWith('john', '2', '', expect.any(Function), { email: 'john@x.com', name: 'John' });
       expect(response.send).toHaveBeenCalledWith(res, { id: 1 });
     });
 
+    it('forbids user type with greater level than requester', () => {
+      const req = { body, user: { level: 4 } };
+      const res = {};
+      User.getLevel.mockImplementation((id, cb) => cb(null, 5));
+      clientsCtrl.add(req, res, jest.fn());
+      expect(Client.add).not.toHaveBeenCalled();
+      expect(response.error).toHaveBeenCalledWith(res, httpStatus.FORBIDDEN, expect.any(String));
+    });
+
     it('returns error on model failure', () => {
-      Client.add.mockImplementation((cid, u, p, cb) => cb('add-error'));
-      const req = { body: { clientID: 'c1', user: 'u', password: 'p' } };
+      Client.add.mockImplementation((n, u, p, cb) => cb('add-error'));
+      User.getLevel.mockImplementation((id, cb) => cb(null, 1));
+      const req = { body, user: { level: 4 } };
       const res = {};
       clientsCtrl.add(req, res, jest.fn());
       expect(response.error).toHaveBeenCalledWith(res, httpStatus.INTERNAL_SERVER_ERROR, 'add-error');
@@ -83,19 +101,42 @@ describe('server/controllers/clients – branch coverage', () => {
   });
 
   describe('update()', () => {
-    it('returns validation error when password is missing', () => {
-      const req = { body: { clientID: 'c1', user: 'u' } };
+    const body = { clientID: 'c1', nick: 'n', name: 'N', email: 'n@x.com', gmail: '', user: '2' };
+
+    it('returns validation error when nick is missing', () => {
+      const req = { body: { clientID: 'c1', user: '2' }, user: { level: 4 } };
       const res = {};
       clientsCtrl.update(req, res, jest.fn());
       expect(response.error).toHaveBeenCalledWith(res, httpStatus.BAD_REQUEST, expect.any(String));
     });
 
     it('updates client on valid body', () => {
-      const req = { body: { clientID: 'c1', user: 'u', password: 'p' } };
+      const req = { body, user: { level: 4 } };
       const res = {};
+      User.getLevel.mockImplementation((id, cb) => cb(null, 1));
+      Client.nickExists.mockImplementation((n, id, cb) => cb(null, false));
       clientsCtrl.update(req, res, jest.fn());
-      expect(Client.update).toHaveBeenCalledWith('c1', 'u', 'p', expect.any(Function));
+      expect(Client.update).toHaveBeenCalledWith('c1', { nick: 'n', name: 'N', email: 'n@x.com', gmail: '', userId: '2' }, expect.any(Function));
       expect(response.send).toHaveBeenCalledWith(res, {});
+    });
+
+    it('rejects nick already in use', () => {
+      const req = { body, user: { level: 4 } };
+      const res = {};
+      User.getLevel.mockImplementation((id, cb) => cb(null, 1));
+      Client.nickExists.mockImplementation((n, id, cb) => cb(null, true));
+      clientsCtrl.update(req, res, jest.fn());
+      expect(Client.update).not.toHaveBeenCalled();
+      expect(response.error).toHaveBeenCalledWith(res, httpStatus.BAD_REQUEST, 'nick already in use');
+    });
+
+    it('forbids user type with greater level than requester', () => {
+      const req = { body, user: { level: 2 } };
+      const res = {};
+      User.getLevel.mockImplementation((id, cb) => cb(null, 4));
+      clientsCtrl.update(req, res, jest.fn());
+      expect(Client.update).not.toHaveBeenCalled();
+      expect(response.error).toHaveBeenCalledWith(res, httpStatus.FORBIDDEN, expect.any(String));
     });
   });
 

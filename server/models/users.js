@@ -78,6 +78,19 @@ var self = module.exports = {
     });
   },
 
+  getLevel : async (id,cb)=>{
+
+    var query = mysql.format(`select level from users where id = ?`,[id]);
+
+    db.queryRow(query)
+    .then(rows => {
+      return cb(null,rows.length > 0 ? rows[0].level : null);
+    })
+    .catch(error => {
+      return cb(error,null);
+    })
+  },
+
   list : async (cb)=>{
 
     var query = `select * from users`;

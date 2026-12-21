@@ -9,6 +9,10 @@ router.route("/id")
 
   .get(Client.findGoogleClient)
 
+router.route("/:client_id/profile")
+
+  .get(Client.checkAdminAccess,Client.getClientProfile)
+
 router.use("/:client_id",Client.checkDeviceReadAccess,(req,res,next) => {
   next();
 });
