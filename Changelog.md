@@ -1,5 +1,8 @@
 # Changelog
 
+## version 1.2.1
+  ci: npm-publish workflow uses node 20 (jest 30 requires node >= 18.14), 1.2.0 was not published
+
 ## version 1.2.0
   fix: npm audit fix - resolved critical cross-spawn, high joi and ws, and semver vulnerabilities
   known vulnerabilities (npm audit: 18 moderate, dev only):
