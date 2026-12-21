@@ -46,13 +46,14 @@ var self = module.exports = {
     })
   },
 
-  add : async(tag,name,client_id,project_id,cb)=>{
+  add : async(tag,name,client_id,project_id,model_id,cb)=>{
 
     let obj = {
       tag : tag,
       name : name,
       client_id : client_id,
       project_id : project_id,
+      model_id : model_id,
       createdAt : moment.utc().format('YYYY-MM-DD HH:mm:ss'),
       updatedAt : moment.utc().format('YYYY-MM-DD HH:mm:ss')
     };

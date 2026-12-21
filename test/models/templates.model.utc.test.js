@@ -26,7 +26,7 @@ describe('server/models/templates UTC timestamps', () => {
 
   it('add() stores createdAt/updatedAt in UTC', async () => {
     await new Promise((resolve, reject) => {
-      templates.add('tag', 'name', 1, 2, (err) => {
+      templates.add('tag', 'name', 1, 2, 3, (err) => {
         try {
           expect(err).toBeNull();
           resolve();

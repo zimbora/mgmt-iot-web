@@ -299,7 +299,7 @@ var self = module.exports = {
 
   getTemplates : (projectId,cb)=>{
 
-    var query = `select * from ?? where ?? = ? order by createdAt desc`;
+    var query = `select t.*, m.name as model_name from ?? t left join models m on m.id = t.model_id where t.?? = ? order by t.createdAt desc`;
     var table = ["templates","project_id",projectId];
     query = mysql.format(query,table);
 

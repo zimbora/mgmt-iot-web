@@ -55,6 +55,7 @@
                   <th></th>
                   <th>Tag</th>
                   <th>Name</th>
+                  <th>Model</th>
                   <th>Created At</th>
                   <th>Updated At</th>
                 </tr>
@@ -85,6 +86,15 @@
               <label for="templateName" class="form-label">Name</label>
               <input type="text" class="form-control" id="templateName" required>
             </div>
+            <div class="mb-3">
+              <label for="templateModel" class="form-label">Model</label>
+              <select class="form-select" id="templateModel" required>
+                <option value="" selected disabled>Select a model</option>
+                <% (models || []).forEach(function(model){ %>
+                  <option value="<%= model.id %>"><%= model.name %></option>
+                <% }); %>
+              </select>
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -108,7 +118,7 @@
       t = $('#templates').DataTable();
 
       templates.forEach((item, i) => {
-        addRow(item.id, item.tag, item.name, item.createdAt, item.updatedAt);
+        addRow(item.id, item.tag, item.name, item.model_name, item.createdAt, item.updatedAt);
       });
 
       // Handle template form submission
@@ -117,17 +127,18 @@
 
         const templateTag = document.getElementById('templateTag').value.trim();
         const templateName = document.getElementById('templateName').value.trim();
+        const templateModel = document.getElementById('templateModel').value;
         
         // Basic validation
-        if (!templateTag || !templateName) {
+        if (!templateTag || !templateName || !templateModel) {
           $('#error').text("Some required fields are empty");
-          $('#suggestion').text("Please enter both tag and name for the template");
+          $('#suggestion').text("Please enter tag and name and select a model for the template");
           $('#modalError').modal('show');
           return;
         }
 
         // Call API to add template
-        api.addTemplate(templateTag, templateName, projectID, (err, res) => {
+        api.addTemplate(templateTag, templateName, projectID, Number(templateModel), (err, res) => {
           if(err){
             $('#error').text("Error adding template");
             if(err.hasOwnProperty("sqlMessage"))
@@ -156,7 +167,7 @@
       });
     });
 
-    function addRow(id, tag, name, createdAt, updatedAt){
+    function addRow(id, tag, name, modelName, createdAt, updatedAt){
       const formattedCreatedAt = new Date(createdAt).toLocaleDateString();
       const formattedUpdatedAt = new Date(updatedAt).toLocaleDateString();
       
@@ -166,6 +177,7 @@
         </button>`,
         `<a href="../../templates/`+id+`/edit">`+tag+`</a>`,
         name,
+        modelName || '',
         formattedCreatedAt,
         formattedUpdatedAt
       ]).draw(true);
