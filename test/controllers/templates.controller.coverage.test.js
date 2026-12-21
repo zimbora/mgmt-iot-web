@@ -11,6 +11,10 @@ jest.mock('../../server/models/templates', () => ({
   update: jest.fn((...args) => args[args.length - 1](null, {}))
 }));
 
+jest.mock('../../server/models/models', () => ({
+  getModelById: jest.fn((id, cb) => cb(null, { id, project_id: 3 }))
+}));
+
 jest.mock('../../server/models/lwm2mTemplate', () => ({
   getObjects: jest.fn((id, cb) => cb(null, [])),
   getResources: jest.fn((id, objectId, cb) => cb(null, [])),
@@ -32,6 +36,7 @@ jest.mock('../../server/models/mqttTemplate', () => ({
 
 const response = require('../../server/controllers/response');
 const Template = require('../../server/models/templates');
+const Model = require('../../server/models/models');
 const lwm2mTemplate = require('../../server/models/lwm2mTemplate');
 const mqttTemplate = require('../../server/models/mqttTemplate');
 const templatesCtrl = require('../../server/controllers/templates');
@@ -79,11 +84,28 @@ describe('server/controllers/templates – additional branch coverage', () => {
 
   describe('add()', () => {
     it('adds template with valid body', () => {
+      const req = { body: { tag: 'tag1', name: 'name1', model_id: 7 }, user: { client_id: 10 }, params: { project_id: 3 } };
+      const res = {};
+      templatesCtrl.add(req, res, jest.fn());
+      expect(Template.add).toHaveBeenCalledWith('tag1', 'name1', 10, 3, 7, expect.any(Function));
+      expect(response.send).toHaveBeenCalledWith(res, { id: 1 });
+    });
+
+    it('rejects a model from another project', () => {
+      Model.getModelById.mockImplementationOnce((id, cb) => cb(null, { id, project_id: 99 }));
+      const req = { body: { tag: 'tag1', name: 'name1', model_id: 7 }, user: { client_id: 10 }, params: { project_id: 3 } };
+      const res = {};
+      templatesCtrl.add(req, res, jest.fn());
+      expect(Template.add).not.toHaveBeenCalled();
+      expect(response.error).toHaveBeenCalledWith(res, httpStatus.BAD_REQUEST, 'Model does not belong to this project');
+    });
+
+    it('returns validation error when model_id is missing', () => {
       const req = { body: { tag: 'tag1', name: 'name1' }, user: { client_id: 10 }, params: { project_id: 3 } };
       const res = {};
       templatesCtrl.add(req, res, jest.fn());
-      expect(Template.add).toHaveBeenCalledWith('tag1', 'name1', 10, 3, expect.any(Function));
-      expect(response.send).toHaveBeenCalledWith(res, { id: 1 });
+      expect(Template.add).not.toHaveBeenCalled();
+      expect(response.error).toHaveBeenCalledWith(res, httpStatus.BAD_REQUEST, expect.any(String));
     });
 
     it('returns validation error on missing required fields', () => {
@@ -95,7 +117,7 @@ describe('server/controllers/templates – additional branch coverage', () => {
 
     it('returns error on model failure', () => {
       Template.add.mockImplementation((...args) => args[args.length - 1]('add-error'));
-      const req = { body: { tag: 'tag1', name: 'name1' }, user: { client_id: 10 }, params: { project_id: 3 } };
+      const req = { body: { tag: 'tag1', name: 'name1', model_id: 7 }, user: { client_id: 10 }, params: { project_id: 3 } };
       const res = {};
       templatesCtrl.add(req, res, jest.fn());
       expect(response.error).toHaveBeenCalledWith(res, httpStatus.INTERNAL_SERVER_ERROR, 'add-error');

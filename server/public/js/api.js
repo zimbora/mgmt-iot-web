@@ -1885,7 +1885,7 @@ var api = {
   */
   
   // add template
-  addTemplate : (tag, name, project_id, cb)=>{
+  addTemplate : (tag, name, project_id, model_id, cb)=>{
     fetch(Settings.api+"/project/"+project_id+"/template", {
       method: 'POST',
       headers: {
@@ -1893,7 +1893,8 @@ var api = {
       },
       body: JSON.stringify({
         tag: tag,
-        name: name
+        name: name,
+        model_id: model_id
       })
     })
     .then(function (response) {

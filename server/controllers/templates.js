@@ -1,4 +1,5 @@
 var Template = require('../models/templates');
+var Model = require('../models/models');
 var LwM2MTemplate = require('../models/lwm2mTemplate');
 var mqttTemplate = require('../models/mqttTemplate');
 
@@ -33,14 +34,21 @@ module.exports = {
     const val = Joi.object({
       tag: Joi.string().required(),
       name: Joi.string().required(),
+      model_id: Joi.number().integer().required(),
     }).validate(req.body);
 
     if(val.error){
       response.error(res,httpStatus.BAD_REQUEST,val.error.details[0].message)
     }else{
-      Template.add(req.body.tag, req.body.name, req.user.client_id, req.params.project_id, (err,rows)=>{
-        if(!err) response.send(res,rows);
-        else response.error(res,httpStatus.INTERNAL_SERVER_ERROR,err);
+      Model.getModelById(req.body.model_id,(err,model)=>{
+        if(err) return response.error(res,httpStatus.INTERNAL_SERVER_ERROR,err);
+        if(!model || String(model.project_id) !== String(req.params.project_id))
+          return response.error(res,httpStatus.BAD_REQUEST,"Model does not belong to this project");
+
+        Template.add(req.body.tag, req.body.name, req.user.client_id, req.params.project_id, req.body.model_id, (err,rows)=>{
+          if(!err) response.send(res,rows);
+          else response.error(res,httpStatus.INTERNAL_SERVER_ERROR,err);
+        });
       });
     }
   },

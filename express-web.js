@@ -335,7 +335,9 @@ app.get('/project/:project_id/templates',(req,res)=>{
   
   project.checkAccess(req,res,()=>{
     Project.getTemplates(req.params?.project_id,(err,templates)=>{
-      res.render(path.join(__dirname, config.public_path+'/views/pages/project/templates'),{project:req.project,templates:templates,user:req.user,page:'ProjectTemplates'});
+      Project.getModels(req.params?.project_id,(err,models)=>{
+        res.render(path.join(__dirname, config.public_path+'/views/pages/project/templates'),{project:req.project,templates:templates,models:models || [],user:req.user,page:'ProjectTemplates'});
+      })
     })
   });
 });

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+  feat: templates page shows the associated model name
+  feat: select a model (from the project) when creating a template, model_id is now required on POST /project/:id/template
+
 ## version 1.2.1
   ci: npm-publish workflow uses node 20 (jest 30 requires node >= 18.14), 1.2.0 was not published
 
