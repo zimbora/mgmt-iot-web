@@ -1392,6 +1392,12 @@ var self = module.exports =  {
           console.error('Error associating sensors template:', sensorsTemplateError);
         }
 
+        try{
+          await self.associateActuatorsTemplateToDevice(res?.insertId,modelId);
+        } catch(actuatorsTemplateError){
+          console.error('Error associating actuators template:', actuatorsTemplateError);
+        }
+
         return cb(null, { id: res.insertId, uid: device.uid, psk: psk });
       }else{
         return cb('Error adding device', null);
@@ -2060,6 +2066,42 @@ var self = module.exports =  {
         updatedAt: timestamp
       };
       const insertRes = await db.insert('sensors', data);
+      res.push(insertRes);
+    }
+
+    return res;
+  },
+
+  /**
+   * Copies all rows from actuatorsTemplate (where model_id = deviceModelId)
+   * to actuators, setting device_id = deviceId.
+   */
+  associateActuatorsTemplateToDevice: async (deviceId,deviceModelId)=>{
+    let query = `SELECT * FROM ?? where model_id = ?;`
+    query = mysql.format(query,["actuatorsTemplate",deviceModelId]);
+    let actuators = await db.queryRow(query);
+
+    let res = [];
+
+    if (!actuators || !actuators?.length) return res;
+
+    const timestamp = moment().utc().format('YYYY-MM-DD HH:mm:ss');
+
+    for (const actuator of actuators) {
+      const data = {
+        model_id: actuator.model_id || deviceModelId,
+        active: actuator.active,
+        device_id: deviceId,
+        ref: actuator.ref,
+        name: actuator.name,
+        type: actuator.type,
+        property: actuator.property ? actuator.property : '',
+        value: actuator.value,
+        graph: actuator.graph,
+        createdAt: timestamp,
+        updatedAt: timestamp
+      };
+      const insertRes = await db.insert('actuators', data);
       res.push(insertRes);
     }
 
