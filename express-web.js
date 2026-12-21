@@ -269,10 +269,15 @@ app.get('/clients',(req,res)=>{
 app.get('/client/:client_id',(req,res)=>{
   if(req.user.level >= 4){
     if(req.originalUrl.endsWith("/"))
-      res.redirect(req.protocol + '://' + req.get('host') + req.originalUrl + "access");
+      res.redirect(req.protocol + '://' + req.get('host') + req.originalUrl + "profile");
     else
-      res.redirect(req.protocol + '://' + req.get('host') + req.originalUrl + "/access");
+      res.redirect(req.protocol + '://' + req.get('host') + req.originalUrl + "/profile");
   }
+});
+
+app.get('/client/:client_id/profile',(req,res,next)=>{
+  if(req.user.level >= 4)
+    res.render(path.join(__dirname, config.public_path+'/views/pages/client/profile'),{user:req.user,page:'Profile'});
 });
 
 app.get('/client/:client_id/access',(req,res,next)=>{

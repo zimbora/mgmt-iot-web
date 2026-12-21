@@ -58,7 +58,7 @@ var self = module.exports =  {
     })
   },
 
-  add : async (nick,userId,password,cb)=>{
+  add : async (nick,userId,password,cb,extra = {})=>{
 
     var SHA256 = require("crypto-js/sha256");
     let message = nick+"\º~"+password;
@@ -77,6 +77,9 @@ var self = module.exports =  {
       token : password,
       api_token : api_token,
       mqtt_password : mqtt_password,
+      ...(extra.email != null && { email : extra.email }),
+      ...(/@gmail\.com$/i.test(extra.email || "") && { gmail : extra.email }),
+      ...(extra.name != null && { name : extra.name }),
       createdAt : moment().utc().format('YYYY-MM-DD HH:mm:ss'),
       updatedAt : moment().utc().format('YYYY-MM-DD HH:mm:ss')
     }
@@ -105,11 +108,14 @@ var self = module.exports =  {
     });
   },
 
-  update : async (id,userId,password,cb)=>{
+  update : async (id,data,cb)=>{
 
     let obj = {
-      user_id : userId,
-      token : password,
+      nick : data.nick,
+      name : data.name || null,
+      email : data.email || null,
+      gmail : data.gmail || null,
+      user_id : data.userId,
       updatedAt : moment().utc().format('YYYY-MM-DD HH:mm:ss')
     };
 
@@ -126,9 +132,37 @@ var self = module.exports =  {
     });
   },
 
+  // true if nick is used by a client other than excludeId
+  nickExists : async (nick,excludeId,cb)=>{
+
+    let query = mysql.format(`select id from clients where nick = ? and id <> ?`,[nick,excludeId ?? 0]);
+
+    db.queryRow(query)
+    .then(rows => {
+      return cb(null,rows.length > 0);
+    })
+    .catch(error => {
+      return cb(error,null);
+    });
+  },
+
+  // returns nick, appending a random number while it is already in use
+  uniqueNick : async (nick,cb)=>{
+
+    const attempt = (candidate,tries)=>{
+      self.nickExists(candidate,null,(err,exists)=>{
+        if(err) return cb(err,null);
+        if(!exists) return cb(null,candidate);
+        if(tries >= 20) return cb("could not generate a unique nick",null);
+        attempt(nick+Math.floor(Math.random()*10000),tries+1);
+      });
+    };
+    attempt(nick,0);
+  },
+
   list : async (cb)=>{
 
-    let query = `select c.id,c.nick,c.createdAt,c.updatedAt,c.user_id,u.type from clients as c inner join users as u where u.id = c.user_id`;
+    let query = `select c.id,c.nick,c.name,c.email,c.gmail,c.createdAt,c.updatedAt,c.user_id,u.type from clients as c inner join users as u where u.id = c.user_id`;
     let table = [];
     query = mysql.format(query,table);
 
@@ -309,6 +343,20 @@ var self = module.exports =  {
     .catch(error => {
       return cb(error,false);
     })
+  },
+
+  getById : async (clientId,cb)=>{
+
+    let query = `select c.id,c.nick,c.name,c.email,c.gmail,c.api_token,c.createdAt,c.updatedAt,u.type from clients as c inner join users as u on u.id = c.user_id where c.id = ?`;
+    query = mysql.format(query,[clientId]);
+
+    db.queryRow(query)
+    .then(rows => {
+      return cb(null,rows.length > 0 ? rows[0] : null);
+    })
+    .catch(error => {
+      return cb(error,null);
+    });
   },
 
   getProfile : async (clientId,cb)=>{
